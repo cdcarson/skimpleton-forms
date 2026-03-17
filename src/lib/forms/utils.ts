@@ -1,9 +1,11 @@
 import { z } from 'zod';
-import type { Primitive, FlatObject } from './types.js';
+import type { Primitive, FlatObject, FormPaths } from './types.js';
 
 type FormValue = Primitive | Primitive[] | FlatObject;
 
 export type FormSchema = z.ZodObject<{ [key: string]: z.ZodType<FormValue | undefined | null> }>;
+
+export type FormErrors<S extends FormSchema> = { [K in FormPaths<z.infer<S>>]?: string };
 
 const castScalar = (raw: FormDataEntryValue, schema: z.core.SomeType): unknown => {
 	if (raw instanceof File) return raw;
