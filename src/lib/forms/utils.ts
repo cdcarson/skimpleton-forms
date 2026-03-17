@@ -61,3 +61,36 @@ export const unwrapZodType = (s: z.core.SomeType): z.core.SomeType => {
 	if (s instanceof z.ZodPipe) return unwrapZodType(s.out);
 	return s;
 };
+
+export const validate = <S extends FormSchema>(
+	schema: S,
+	data: Partial<z.infer<S>>
+): FormErrors<S> => {
+	const result = schema.safeParse(data);
+	if (result.success) return {} as FormErrors<S>;
+	const errors: Record<string, string> = {};
+	for (const issue of result.error.issues) {
+		const formPath = issue.path
+			.filter((s): s is string => typeof s === 'string')
+			.join('.');
+		if (formPath && !errors[formPath]) {
+			errors[formPath] = issue.message;
+		}
+	}
+	return errors as FormErrors<S>;
+};
+
+export const getSchemaPaths = (s: FormSchema): string[] => {
+	const paths: string[] = [];
+	for (const [key, fieldSchema] of Object.entries(s.shape)) {
+		const unwrapped = unwrapZodType(fieldSchema);
+		if (unwrapped instanceof z.ZodObject) {
+			for (const childKey of Object.keys(unwrapped.shape)) {
+				paths.push(`${key}.${childKey}`);
+			}
+		} else {
+			paths.push(key);
+		}
+	}
+	return paths;
+};

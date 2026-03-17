@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { unwrapZodType, parseFormData } from './utils.js';
+import { unwrapZodType, parseFormData, getSchemaPaths } from './utils.js';
 import z, { email } from 'zod';
 
 describe('unwrapZodType', () => {
@@ -197,5 +197,40 @@ describe('parseFormData', () => {
     const formData = new FormData();
     formData.set('email', 'you@foo.com');
     expect(parseFormData(schema, formData).email).toBe('you@foo.com');
+  });
+});
+
+describe('getSchemaPaths', () => {
+  it('returns scalar keys', () => {
+    const schema = z.object({ name: z.string(), age: z.number() });
+    expect(getSchemaPaths(schema)).toEqual(['name', 'age']);
+  });
+
+  it('returns array keys without index', () => {
+    const schema = z.object({ tags: z.array(z.string()) });
+    expect(getSchemaPaths(schema)).toEqual(['tags']);
+  });
+
+  it('expands nested object keys with dot notation', () => {
+    const schema = z.object({
+      address: z.object({ city: z.string(), zip: z.string() })
+    });
+    expect(getSchemaPaths(schema)).toEqual(['address.city', 'address.zip']);
+  });
+
+  it('handles a mix of scalars, arrays, and nested objects', () => {
+    const schema = z.object({
+      name: z.string(),
+      tags: z.array(z.string()),
+      address: z.object({ city: z.string(), zip: z.string() })
+    });
+    expect(getSchemaPaths(schema)).toEqual(['name', 'tags', 'address.city', 'address.zip']);
+  });
+
+  it('unwraps optional before checking for nested object', () => {
+    const schema = z.object({
+      address: z.object({ city: z.string() }).optional()
+    });
+    expect(getSchemaPaths(schema)).toEqual(['address.city']);
   });
 });
