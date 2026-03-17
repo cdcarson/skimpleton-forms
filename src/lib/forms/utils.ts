@@ -1,14 +1,61 @@
-import type { FormSchema, FormPaths } from './types.js';
+import { z } from 'zod';
+import type { Primitive, FlatObject } from './types.js';
 
-export const getFormControlName = <S extends FormSchema>(
-  tuple: FormPaths<S>
-): string => {
-  return tuple.join('.');
+type FormValue = Primitive | Primitive[] | FlatObject;
+
+export type FormSchema = z.ZodObject<{ [key: string]: z.ZodType<FormValue | undefined | null> }>;
+
+const castScalar = (raw: FormDataEntryValue, schema: z.core.SomeType): unknown => {
+	if (raw instanceof File) return raw;
+	const unwrapped = unwrapZodType(schema);
+	if (unwrapped instanceof z.ZodBoolean) return raw.toLowerCase() === 'on';
+	if (unwrapped instanceof z.ZodNumber) return Number(raw);
+	if (unwrapped instanceof z.ZodBigInt) return BigInt(raw);
+	if (unwrapped instanceof z.ZodDate) return new Date(raw);
+	return raw;
 };
 
-export const getFormControlId = <S extends FormSchema>(
-  prefix: string,
-  tuple: FormPaths<S>
-): string => {
-  return [prefix, ...tuple].join('-');
+const parseField = (fieldSchema: z.core.SomeType, formData: FormData, name: string): unknown => {
+	const unwrapped = unwrapZodType(fieldSchema);
+	if (unwrapped instanceof z.ZodArray) {
+		return formData.getAll(name).map((v) => castScalar(v, unwrapped.element));
+	}
+	if (unwrapped instanceof z.ZodObject) {
+		const nested: Record<string, unknown> = {};
+		for (const [childKey, childSchema] of Object.entries(unwrapped.shape)) {
+			nested[childKey] = parseField(childSchema as z.core.SomeType, formData, `${name}.${childKey}`);
+		}
+		return nested;
+	}
+	const raw = formData.get(name);
+	if (raw !== null) return castScalar(raw, fieldSchema);
+	if (unwrapped instanceof z.ZodBoolean) return false;
+	return undefined;
+};
+
+export const parseFormData = <S extends FormSchema>(
+	schema: S,
+	formData: FormData
+): Partial<z.infer<S>> => {
+	const result: Record<string, unknown> = {};
+	for (const [key, fieldSchema] of Object.entries(schema.shape)) {
+		const value = parseField(fieldSchema, formData, key);
+		if (value !== undefined) result[key] = value;
+	}
+	return result as Partial<z.infer<S>>;
+};
+
+export const unwrapZodType = (s: z.core.SomeType): z.core.SomeType => {
+	if (s instanceof z.ZodOptional) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodExactOptional) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodNullable) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodDefault) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodPrefault) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodCatch) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodReadonly) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodNonOptional) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodSuccess) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodLazy) return unwrapZodType(s.unwrap());
+	if (s instanceof z.ZodPipe) return unwrapZodType(s.out);
+	return s;
 };
