@@ -1,11 +1,5 @@
 import { z } from 'zod';
-import type { Primitive, FlatObject, FormPaths } from './types.js';
-
-type FormValue = Primitive | Primitive[] | FlatObject;
-
-export type FormSchema = z.ZodObject<{ [key: string]: z.ZodType<FormValue | undefined | null> }>;
-
-export type FormErrors<S extends FormSchema> = { [K in FormPaths<z.infer<S>>]?: string };
+import type { FormSchema, FormErrors } from './types.js';
 
 const castScalar = (raw: FormDataEntryValue, schema: z.core.SomeType): unknown => {
 	if (raw instanceof File) return raw;
@@ -62,7 +56,7 @@ export const unwrapZodType = (s: z.core.SomeType): z.core.SomeType => {
 	return s;
 };
 
-export const validate = <S extends FormSchema>(
+export const getFormErrors = <S extends FormSchema>(
 	schema: S,
 	data: Partial<z.infer<S>>
 ): FormErrors<S> => {
@@ -93,4 +87,96 @@ export const getSchemaPaths = (s: FormSchema): string[] => {
 		}
 	}
 	return paths;
+};
+
+
+export const isFetchRequest = (request: Request): boolean => {
+  return (
+    request.headers.has('Accept') &&
+    (request.headers.get('Accept') || '').startsWith('application/json')
+  );
+};
+
+/**
+ * Clones a FormData object by creating a new instance and copying all entries
+ *
+ * @param formData - The FormData object to clone
+ * @returns A new FormData object with all entries copied from the original
+ *
+ * @example
+ * ```ts
+ * const original = new FormData();
+ * original.append('name', 'John');
+ * original.append('age', '25');
+ *
+ * const cloned = cloneFormData(original);
+ * // cloned contains all the same entries as original
+ * ```
+ */
+export const cloneFormData = (formData: FormData): FormData => {
+  const cloned = new FormData();
+  formData.forEach((value, key) => {
+    cloned.append(key, value);
+  });
+  return cloned;
+};
+
+/**
+ * Removes File objects from data, replacing them with undefined
+ * This is necessary because File objects cannot be serialized by devalue
+ *
+ * @param data - The data object to process
+ * @returns A new object with File instances replaced by undefined
+ *
+ * @example
+ * ```ts
+ * const data = {
+ *   name: 'John',
+ *   avatar: new File(['content'], 'avatar.jpg'),
+ *   age: 25n, // BigInt preserved
+ *   created: new Date() // Date preserved
+ * };
+ *
+ * const sanitized = removeFiles(data);
+ * // { name: 'John', avatar: undefined, age: 25n, created: Date }
+ * ```
+ */
+export const removeFiles = <T>(data: T): T => {
+  // Handle primitives and null/undefined
+  if (data === null || data === undefined) {
+    return data;
+  }
+
+  // Check if it's a File instance
+  if (data instanceof File) {
+    return undefined as T;
+  }
+
+  // Handle Date, BigInt, and other serializable objects
+  if (
+    data instanceof Date ||
+    typeof data === 'bigint' ||
+    data instanceof RegExp ||
+    data instanceof Map ||
+    data instanceof Set
+  ) {
+    return data;
+  }
+
+  // Handle arrays
+  if (Array.isArray(data)) {
+    return data.map((item) => removeFiles(item)) as T;
+  }
+
+  // Handle plain objects
+  if (typeof data === 'object') {
+    const result: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(data)) {
+      result[key] = removeFiles(value);
+    }
+    return result as T;
+  }
+
+  // Return primitives (string, number, boolean) as-is
+  return data;
 };

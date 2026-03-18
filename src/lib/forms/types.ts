@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export type Primitive = string | number | boolean | bigint | Date | File;
 
 export type FlatObject = { [key: string]: Primitive };
@@ -15,3 +17,26 @@ export type FormPaths<T extends FormShape> = {
 			? `${K}.${keyof Defined<T[K]> & string}`
 			: K;
 }[keyof T & string];
+
+type FormValue = Primitive | Primitive[] | FlatObject;
+
+export type FormSchema = z.ZodObject<{ [key: string]: z.ZodType<FormValue | undefined | null> }>;
+
+export type FormErrors<S extends FormSchema> = { [K in FormPaths<z.infer<S>>]?: string };
+
+export type FormState<
+  Schema extends FormSchema,
+  Success extends Record<string, unknown> | undefined = undefined
+> = {
+  data: z.infer<Schema>;
+  errors: FormErrors<Schema>;
+  success?: FormSuccess<Success>;
+};
+
+export type FormSuccess<
+  Success extends Record<string, unknown> | undefined = undefined
+> =
+  | { isRedirect: true; message: string; location: string }
+  | (Success extends undefined
+      ? { isRedirect: false; message: string }
+      : { isRedirect: false; message: string } & Success);
