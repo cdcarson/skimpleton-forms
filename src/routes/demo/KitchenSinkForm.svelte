@@ -31,14 +31,15 @@
   class="w-full space-y-4 sm:w-sm"
 >
   <div class="space-y-1">
-    <label class="control-label" for="{form.formId}-firstName">First name</label
+    <label class="control-label" for={form.controlId('name.first')}
+      >First name</label
     >
     <input
-      id="{form.formId}-firstName"
+      id={form.controlId('name.first')}
       class="control"
-      class:invalid={!!form.shownErrors['name.first']}
+      class:invalid={form.showInvalid('name.first')}
       type="text"
-      name="firstName"
+      name={form.controlName('name.first')}
       bind:value={form.data.name.first}
       onblur={() => form.touch('name.first')}
       disabled={form.submitting}
@@ -51,13 +52,15 @@
   </div>
 
   <div class="space-y-1">
-    <label class="control-label" for="{form.formId}-lastName">Last name</label>
+    <label class="control-label" for={form.controlId('name.last')}
+      >Last name</label
+    >
     <input
-      id="{form.formId}-lastName"
+      id={form.controlId('name.last')}
       class="control"
-      class:invalid={!!form.shownErrors['name.last']}
+      class:invalid={form.showInvalid('name.last')}
       type="text"
-      name="lastName"
+      name={form.controlName('name.last')}
       bind:value={form.data.name.last}
       onblur={() => form.touch('name.last')}
       disabled={form.submitting}
@@ -70,13 +73,13 @@
   </div>
 
   <div class="space-y-1">
-    <label class="control-label" for="{form.formId}-email">Email</label>
+    <label class="control-label" for={form.controlId('email')}>Email</label>
     <input
-      id="{form.formId}-email"
+      id={form.controlId('email')}
       class="control"
-      class:invalid={!!form.shownErrors.email}
+      class:invalid={form.showInvalid('email')}
       type="email"
-      name="email"
+      name={form.controlName('email')}
       bind:value={form.data.email}
       onblur={() => form.touch('email')}
       disabled={form.submitting}

@@ -10,6 +10,7 @@ import { getFormErrors, getSchemaPaths } from './utils.js';
 import type { SubmitFunction } from '@sveltejs/kit';
 import { MessageService } from './message.svelte.js';
 import { goto, invalidateAll } from '$app/navigation';
+
 export class ClientFormHandler<
   Schema extends FormSchema,
   Success extends Record<string, unknown> | undefined = undefined
@@ -64,6 +65,7 @@ export class ClientFormHandler<
   untouchAll(): void {
     this.touchedKeys = [];
   }
+
   touch(key: FormPaths<z.infer<Schema>>): void {
     if (!this.touchedKeys.includes(key)) {
       this.touchedKeys.push(key);
@@ -71,6 +73,16 @@ export class ClientFormHandler<
     if (key in this.externalErrors) {
       delete this.externalErrors[key as keyof FormErrors<Schema>];
     }
+  }
+  controlId(key: FormPaths<z.infer<Schema>>): string {
+    return [this.formId, ...key.split('.')].join('-');
+  }
+  controlName(key: FormPaths<z.infer<Schema>>): string {
+    return key;
+  }
+
+  showInvalid(key: FormPaths<z.infer<Schema>>): boolean {
+    return 'string' === typeof this.shownErrors[key];
   }
 
   enhance(options: {
