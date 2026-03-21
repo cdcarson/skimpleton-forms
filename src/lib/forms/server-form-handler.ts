@@ -20,10 +20,7 @@ import {
 } from '@sveltejs/kit';
 import z from 'zod';
 
-export class ServerFormHandler<
-  Schema extends FormSchema,
-  Success extends Record<string, unknown> | undefined = undefined
-> {
+export class ServerFormHandler<Schema extends FormSchema> {
   public readonly event: RequestEvent;
   public readonly data: z.infer<Schema>;
   public readonly errors: FormErrors<Schema>;
@@ -46,32 +43,29 @@ export class ServerFormHandler<
   public fail(
     newErrors?: FormErrors<Schema>,
     status: number = 400 // BAD_REQUEST
-  ): ActionFailure<FormState<Schema, Success>> {
+  ): ActionFailure<FormState<Schema>> {
     return fail(status, {
       data: removeFiles(this.data),
       errors: newErrors || this.errors
     });
   }
-  public succeed(
-    successData: Omit<
-      Extract<FormSuccess<Success>, { isRedirect: false }>,
-      'isRedirect'
-    >
-  ): FormState<Schema, Success> {
+  public succeed<T extends Record<string, unknown>>(
+    successData: { message: string } & T
+  ): FormState<Schema, T> {
     return {
       data: removeFiles(this.data),
       errors: {},
       success: {
         ...successData,
         isRedirect: false
-      } as FormSuccess<Success>
+      } as FormSuccess<T>
     };
   }
   public redirect(
     location: string,
     message: string,
     status: number = 303 // SEE_OTHER
-  ): FormState<Schema, Success> {
+  ): FormState<Schema> {
     // For non-fetch requests, set flash message and throw redirect
     if (!isFetchRequest(this.event.request)) {
       FlashMessage.set(this.event, {
@@ -89,7 +83,7 @@ export class ServerFormHandler<
         isRedirect: true,
         message,
         location
-      } as FormSuccess<Success>
+      } as FormSuccess
     };
   }
 }
