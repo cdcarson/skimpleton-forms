@@ -1,5 +1,5 @@
 <script lang="ts">
-  import './layout.css';
+  import '../css/layout.css';
 
   const { children } = $props();
 </script>
