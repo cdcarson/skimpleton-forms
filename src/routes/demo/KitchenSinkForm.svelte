@@ -13,8 +13,10 @@
   const form = new ClientFormHandler(
     kitchenSinkSchema,
     {
-      firstName: '',
-      lastName: '',
+      name: {
+        first: '',
+        last: ''
+      },
       email: ''
     },
     actionData || undefined
@@ -34,16 +36,16 @@
     <input
       id="{form.formId}-firstName"
       class="control"
-      class:invalid={!!form.shownErrors.firstName}
+      class:invalid={!!form.shownErrors['name.first']}
       type="text"
       name="firstName"
-      bind:value={form.data.firstName}
-      onblur={() => form.touch('firstName')}
+      bind:value={form.data.name.first}
+      onblur={() => form.touch('name.first')}
       disabled={form.submitting}
     />
-    {#if form.shownErrors.firstName}
+    {#if form.shownErrors['name.first']}
       <div class="control-error">
-        {form.shownErrors.firstName}
+        {form.shownErrors['name.first']}
       </div>
     {/if}
   </div>
@@ -53,16 +55,16 @@
     <input
       id="{form.formId}-lastName"
       class="control"
-      class:invalid={!!form.shownErrors.lastName}
+      class:invalid={!!form.shownErrors['name.last']}
       type="text"
       name="lastName"
-      bind:value={form.data.lastName}
-      onblur={() => form.touch('lastName')}
+      bind:value={form.data.name.last}
+      onblur={() => form.touch('name.last')}
       disabled={form.submitting}
     />
-    {#if form.shownErrors.lastName}
+    {#if form.shownErrors['name.last']}
       <div class="control-error">
-        {form.shownErrors.lastName}
+        {form.shownErrors['name.last']}
       </div>
     {/if}
   </div>
