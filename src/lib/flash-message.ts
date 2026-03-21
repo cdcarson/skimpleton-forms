@@ -29,7 +29,7 @@ export class FlashMessage {
       FlashMessage.delete(event);
       try {
         return messageSchema.parse(JSON.parse(serialized));
-      } catch  {
+      } catch {
         return undefined;
       }
     }

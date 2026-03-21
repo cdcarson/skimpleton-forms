@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { ClientFormHandler, type FormState } from 'skimpleton-forms';
-  import { kitchenSinkSchema } from './shared.ts';
+  import { kitchenSinkSchema } from './schema.js';
 
   type Props = {
     actionData: FormState<typeof kitchenSinkSchema> | null;
@@ -29,7 +29,8 @@
   class="w-full space-y-4 sm:w-sm"
 >
   <div class="space-y-1">
-    <label class="block" for="{form.formId}-firstName">First name</label>
+    <label class="control-label" for="{form.formId}-firstName">First name</label
+    >
     <input
       id="{form.formId}-firstName"
       class="control"
@@ -41,12 +42,14 @@
       disabled={form.submitting}
     />
     {#if form.shownErrors.firstName}
-      <p data-error="firstName">{form.shownErrors.firstName}</p>
+      <div class="control-error">
+        {form.shownErrors.firstName}
+      </div>
     {/if}
   </div>
 
   <div class="space-y-1">
-    <label class="block" for="{form.formId}-lastName">Last name</label>
+    <label class="control-label" for="{form.formId}-lastName">Last name</label>
     <input
       id="{form.formId}-lastName"
       class="control"
@@ -58,12 +61,14 @@
       disabled={form.submitting}
     />
     {#if form.shownErrors.lastName}
-      <p data-error="lastName">{form.shownErrors.lastName}</p>
+      <div class="control-error">
+        {form.shownErrors.lastName}
+      </div>
     {/if}
   </div>
 
   <div class="space-y-1">
-    <label class="block" for="{form.formId}-email">Email</label>
+    <label class="control-label" for="{form.formId}-email">Email</label>
     <input
       id="{form.formId}-email"
       class="control"
@@ -75,7 +80,9 @@
       disabled={form.submitting}
     />
     {#if form.shownErrors.email}
-      <p data-error="email">{form.shownErrors.email}</p>
+      <div class="control-error">
+        {form.shownErrors.email}
+      </div>
     {/if}
   </div>
 

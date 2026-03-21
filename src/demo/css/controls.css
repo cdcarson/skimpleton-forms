@@ -88,4 +88,16 @@
   a.link {
     @apply text-blue-600 hover:underline dark:text-blue-400;
   }
+
+  label.control-label {
+    @apply block text-sm leading-snug font-semibold;
+  }
+
+  .control-error {
+    @apply text-sm leading-snug text-red-700 dark:text-red-300;
+  }
+
+  .control-help {
+    @apply text-sm leading-snug text-gray-600 dark:text-gray-400;
+  }
 }
