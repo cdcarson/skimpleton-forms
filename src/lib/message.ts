@@ -1,4 +1,3 @@
-import type { RequestEvent } from '@sveltejs/kit';
 import z from 'zod';
 
 export const messageSchema = z.object({

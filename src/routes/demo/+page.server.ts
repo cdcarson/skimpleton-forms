@@ -1,4 +1,4 @@
-import { ServerFormHandler } from '$lib/index.js';
+import { ServerFormHandler } from 'skimpleton-forms';
 import type { Actions, RequestEvent } from './$types.js';
 import { kitchenSinkSchema } from './shared.ts';
 

@@ -1,5 +1,5 @@
 import type { SerializeOptions } from 'cookie';
-import { messageSchema, type MessageData } from './message.ts';
+import { messageSchema, type MessageData } from './message.js';
 import type { RequestEvent } from '@sveltejs/kit';
 
 export type FlashMessageOptions = {
@@ -29,7 +29,7 @@ export class FlashMessage {
       FlashMessage.delete(event);
       try {
         return messageSchema.parse(JSON.parse(serialized));
-      } catch (error) {
+      } catch  {
         return undefined;
       }
     }

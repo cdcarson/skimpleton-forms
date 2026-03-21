@@ -1,5 +1,5 @@
 <script>
-  import { greet } from './greet.js';
+  import { greet } from './greet.ts';
 
   let { host = 'SvelteKit', guest = 'Vitest' } = $props();
 </script>

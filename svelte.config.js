@@ -10,7 +10,8 @@ const config = {
       runtime: 'nodejs24.x'
     }),
     alias: {
-      $app: 'src/app'
+      $demo: 'src/demo',
+      'skimpleton-forms': 'src/lib/index.js'
     }
   },
   vitePlugin: {

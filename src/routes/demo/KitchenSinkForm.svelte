@@ -1,7 +1,6 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
-  import { ClientFormHandler } from '$lib/forms/client-form-handler.svelte.js';
-  import type { FormState } from '$lib/index.js';
+  import { ClientFormHandler, type FormState } from 'skimpleton-forms';
   import { kitchenSinkSchema } from './shared.ts';
 
   type Props = {

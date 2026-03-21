@@ -3,7 +3,7 @@ import {
   FlashMessage,
   DEFAULT_FLASH_MESSAGE_SETTINGS,
   type FlashMessageOptions
-} from './flash-message.ts';
+} from './flash-message.js';
 import type { RequestEvent } from '@sveltejs/kit';
 
 function makeMockEvent(cookieValue?: string): RequestEvent {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { unwrapZodType, parseFormData, getSchemaPaths } from './utils.js';
-import z, { email } from 'zod';
+import z from 'zod';
 
 describe('unwrapZodType', () => {
   it('returns non-wrapper types as-is', () => {

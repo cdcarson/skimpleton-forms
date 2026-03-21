@@ -5,10 +5,10 @@ import type {
   FormSuccess,
   FormErrors,
   FormPaths
-} from './types.ts';
-import { getFormErrors, getSchemaPaths } from './utils.ts';
+} from './types.js';
+import { getFormErrors, getSchemaPaths } from './utils.js';
 import type { SubmitFunction } from '@sveltejs/kit';
-import { MessageService } from './message.svelte.ts';
+import { MessageService } from './message.svelte.js';
 import { goto, invalidateAll } from '$app/navigation';
 export class ClientFormHandler<
   Schema extends FormSchema,
