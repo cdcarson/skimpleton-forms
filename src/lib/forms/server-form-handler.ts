@@ -29,7 +29,7 @@ export class ServerFormHandler<Schema extends FormSchema> {
     this.event = event;
     const rawData = parseFormData(schema, cloneFormData(formData));
     const validationResult = schema.safeParse(rawData);
-    this.errors = getFormErrors(schema, rawData)
+    this.errors = getFormErrors(schema, rawData);
     if (validationResult.success) {
       // Use transformed data from Zod
       this.data = validationResult.data as z.infer<Schema>;

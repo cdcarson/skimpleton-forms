@@ -1,8 +1,5 @@
 import { browser, dev } from '$app/environment';
-import type {
-  MessageData,
-  MessageConfig
-} from './message.ts';
+import type { MessageData, MessageConfig } from './message.ts';
 
 /**
  * Client-side app message service using Svelte runes for reactive state management.

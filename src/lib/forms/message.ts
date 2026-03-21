@@ -8,9 +8,6 @@ export const messageSchema = z.object({
 
 export type MessageData = z.infer<typeof messageSchema>;
 
-
-
-
 export type MessageConfig = {
   /**
    * Maximum number of messages to keep in the mostRecent history.
@@ -27,7 +24,4 @@ export type MessageConfig = {
    * @default 8000
    */
   errorTimeout?: number;
-
 };
-
-

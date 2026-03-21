@@ -5,25 +5,29 @@
   import { kitchenSinkSchema } from './shared.ts';
 
   type Props = {
-    actionData: FormState<typeof kitchenSinkSchema>|null;
+    actionData: FormState<typeof kitchenSinkSchema> | null;
   };
 
   let { actionData }: Props = $props();
 
   // svelte-ignore state_referenced_locally
-  const form = new ClientFormHandler(kitchenSinkSchema, {
-    firstName: '',
-    lastName: '',
-    email: ''
-  }, actionData || undefined);
+  const form = new ClientFormHandler(
+    kitchenSinkSchema,
+    {
+      firstName: '',
+      lastName: '',
+      email: ''
+    },
+    actionData || undefined
+  );
 </script>
 
 <form
   id={form.formId}
   method="POST"
-  use:enhance={form.enhance({  })}
+  use:enhance={form.enhance({})}
   novalidate
-  class="space-y-4"
+  class="w-full space-y-4 sm:w-sm"
 >
   <div class="space-y-1">
     <label class="block" for="{form.formId}-firstName">First name</label>

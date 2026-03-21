@@ -224,7 +224,12 @@ describe('getSchemaPaths', () => {
       tags: z.array(z.string()),
       address: z.object({ city: z.string(), zip: z.string() })
     });
-    expect(getSchemaPaths(schema)).toEqual(['name', 'tags', 'address.city', 'address.zip']);
+    expect(getSchemaPaths(schema)).toEqual([
+      'name',
+      'tags',
+      'address.city',
+      'address.zip'
+    ]);
   });
 
   it('unwraps optional before checking for nested object', () => {

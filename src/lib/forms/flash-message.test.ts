@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FlashMessage, DEFAULT_FLASH_MESSAGE_SETTINGS, type  FlashMessageOptions} from './flash-message.ts';
+import {
+  FlashMessage,
+  DEFAULT_FLASH_MESSAGE_SETTINGS,
+  type FlashMessageOptions
+} from './flash-message.ts';
 import type { RequestEvent } from '@sveltejs/kit';
-
-
 
 function makeMockEvent(cookieValue?: string): RequestEvent {
   return {
@@ -32,7 +34,13 @@ describe('FlashMessage', () => {
     });
 
     it('allows cookieOptions to be replaced', () => {
-      const custom = { path: '/app', maxAge: 120, httpOnly: false, secure: false, sameSite: 'strict' as const };
+      const custom = {
+        path: '/app',
+        maxAge: 120,
+        httpOnly: false,
+        secure: false,
+        sameSite: 'strict' as const
+      };
       FlashMessage.settings.cookieOptions = custom;
       expect(FlashMessage.settings.cookieOptions).toEqual(custom);
     });
@@ -40,7 +48,13 @@ describe('FlashMessage', () => {
     it('allows entire settings object to be replaced', () => {
       const custom: FlashMessageOptions = {
         cookieName: 'custom-flash',
-        cookieOptions: { path: '/custom', maxAge: 30, httpOnly: false, secure: false, sameSite: 'none' }
+        cookieOptions: {
+          path: '/custom',
+          maxAge: 30,
+          httpOnly: false,
+          secure: false,
+          sameSite: 'none'
+        }
       };
       FlashMessage.settings = custom;
       expect(FlashMessage.settings).toEqual(custom);
@@ -71,11 +85,21 @@ describe('FlashMessage', () => {
     });
 
     it('uses custom cookieOptions', () => {
-      const opts = { path: '/app', maxAge: 10, httpOnly: false, secure: false, sameSite: 'strict' as const };
+      const opts = {
+        path: '/app',
+        maxAge: 10,
+        httpOnly: false,
+        secure: false,
+        sameSite: 'strict' as const
+      };
       FlashMessage.settings.cookieOptions = opts;
       const event = makeMockEvent();
       FlashMessage.set(event, { type: 'wait', message: 'Loading' });
-      expect(event.cookies.set).toHaveBeenCalledWith(expect.any(String), expect.any(String), opts);
+      expect(event.cookies.set).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.any(String),
+        opts
+      );
     });
   });
 
@@ -93,7 +117,10 @@ describe('FlashMessage', () => {
       FlashMessage.settings.cookieName = 'app-flash';
       const event = makeMockEvent();
       FlashMessage.delete(event);
-      expect(event.cookies.delete).toHaveBeenCalledWith('app-flash', expect.any(Object));
+      expect(event.cookies.delete).toHaveBeenCalledWith(
+        'app-flash',
+        expect.any(Object)
+      );
     });
   });
 
@@ -110,7 +137,9 @@ describe('FlashMessage', () => {
     });
 
     it('deletes the cookie after reading it', () => {
-      const event = makeMockEvent(JSON.stringify({ type: 'success', message: 'Done' }));
+      const event = makeMockEvent(
+        JSON.stringify({ type: 'success', message: 'Done' })
+      );
       FlashMessage.get(event);
       expect(event.cookies.delete).toHaveBeenCalledWith(
         DEFAULT_FLASH_MESSAGE_SETTINGS.cookieName,
@@ -120,7 +149,9 @@ describe('FlashMessage', () => {
 
     it('reads cookie using custom cookieName', () => {
       FlashMessage.settings.cookieName = 'app-flash';
-      const event = makeMockEvent(JSON.stringify({ type: 'success', message: 'Hi' }));
+      const event = makeMockEvent(
+        JSON.stringify({ type: 'success', message: 'Hi' })
+      );
       FlashMessage.get(event);
       expect(event.cookies.get).toHaveBeenCalledWith('app-flash');
     });
@@ -131,7 +162,9 @@ describe('FlashMessage', () => {
     });
 
     it('returns undefined for JSON that fails schema validation', () => {
-      const event = makeMockEvent(JSON.stringify({ type: 'unknown', message: 123 }));
+      const event = makeMockEvent(
+        JSON.stringify({ type: 'unknown', message: 123 })
+      );
       expect(FlashMessage.get(event)).toBeUndefined();
     });
   });

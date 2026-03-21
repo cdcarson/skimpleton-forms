@@ -1,6 +1,12 @@
 import type { z } from 'zod';
-import type { FormSchema, FormState, FormSuccess, FormErrors, FormPaths } from './types.ts';
-import { getFormErrors, getSchemaPaths} from './utils.ts'
+import type {
+  FormSchema,
+  FormState,
+  FormSuccess,
+  FormErrors,
+  FormPaths
+} from './types.ts';
+import { getFormErrors, getSchemaPaths } from './utils.ts';
 import type { SubmitFunction } from '@sveltejs/kit';
 import { MessageService } from './message.svelte.ts';
 import { goto, invalidateAll } from '$app/navigation';
@@ -51,7 +57,9 @@ export class ClientFormHandler<
     this.externalErrors = errors;
   }
   touchAll(): void {
-    this.touchedKeys = getSchemaPaths(this.schema) as FormPaths<z.infer<Schema>>[];
+    this.touchedKeys = getSchemaPaths(this.schema) as FormPaths<
+      z.infer<Schema>
+    >[];
   }
   untouchAll(): void {
     this.touchedKeys = [];
@@ -64,7 +72,7 @@ export class ClientFormHandler<
       delete this.externalErrors[key as keyof FormErrors<Schema>];
     }
   }
- 
+
   enhance(options: {
     errorMessage?: string | ((errors: FormErrors<Schema>) => string);
     waitMessage?: string;

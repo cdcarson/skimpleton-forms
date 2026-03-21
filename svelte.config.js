@@ -5,7 +5,14 @@ import { mdsvex } from 'mdsvex';
 const config = {
   extensions: ['.svelte', '.md'],
   preprocess: [mdsvex({ extensions: ['.md'] })],
-  kit: { adapter: adapter() },
+  kit: {
+    adapter: adapter({
+      runtime: 'nodejs24.x'
+    }),
+    alias: {
+      $app: 'src/app'
+    }
+  },
   vitePlugin: {
     dynamicCompileOptions: ({ filename }) =>
       filename.includes('node_modules') ? undefined : { runes: true }
