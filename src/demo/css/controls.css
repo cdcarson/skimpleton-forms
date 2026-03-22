@@ -144,6 +144,28 @@
       dark:bg-(image:--caret-dark);
   }
 
+  /* File input button styling */
+  input[type='file'].control {
+    @apply p-0 
+      file:mr-[.75em] 
+      file:cursor-pointer 
+      file:rounded-l-[.25em] 
+      file:border-0 
+      file:border-r 
+      file:border-gray-300 
+      file:bg-gray-100 
+      file:px-[.75em] 
+      file:py-[.5em] 
+      file:font-medium 
+      file:text-gray-700 
+      file:transition-colors 
+      file:hover:bg-gray-200 
+      dark:file:border-gray-600 
+      dark:file:bg-gray-800 
+      dark:file:text-gray-300 
+      dark:file:hover:bg-gray-700;
+  }
+
  
 }
 

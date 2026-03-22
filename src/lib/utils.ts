@@ -67,11 +67,26 @@ export const unwrapZodType = (s: z.core.SomeType): z.core.SomeType => {
   return s;
 };
 
+const coerceFileInputs = <S extends FormSchema>(
+  schema: S,
+  data: Partial<z.infer<S>>
+): Partial<z.infer<S>> => {
+  if (typeof FileList === 'undefined') return data;
+  const result = { ...data } as Record<string, unknown>;
+  for (const [key, fieldSchema] of Object.entries(schema.shape)) {
+    const value = result[key];
+    if (!(value instanceof FileList)) continue;
+    const unwrapped = unwrapZodType(fieldSchema as z.core.SomeType);
+    result[key] = unwrapped instanceof z.ZodArray ? Array.from(value) : value[0];
+  }
+  return result as Partial<z.infer<S>>;
+};
+
 export const getFormErrors = <S extends FormSchema>(
   schema: S,
   data: Partial<z.infer<S>>
 ): FormErrors<S> => {
-  const result = schema.safeParse(data);
+  const result = schema.safeParse(coerceFileInputs(schema, data));
   if (result.success) return {} as FormErrors<S>;
   const errors: Record<string, string> = {};
   for (const issue of result.error.issues) {
