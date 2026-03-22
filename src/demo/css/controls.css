@@ -1,14 +1,6 @@
+/** Buttons **/
 @layer components {
-  input.control {
-    @apply block min-h-[calc(2px+2.5em)] w-full appearance-none rounded-[.25em] border border-gray-300 bg-white bg-clip-border px-[.75em] py-[.5em] text-base leading-normal text-gray-700 ring-blue-500/50 transition-all outline-none read-only:bg-gray-100 focus-visible:ring-4 disabled:pointer-events-none disabled:opacity-50 dark:border-gray-500 dark:bg-black dark:text-gray-300 dark:read-only:bg-gray-900 [&.invalid]:border-red-500 [&.invalid]:ring-red-500/50 [&.lg]:text-lg [&.md]:text-base [&.sm]:text-sm [&.xl]:text-xl [&.xs]:text-xs;
-  }
-
-  label.switch {
-    @apply flex cursor-pointer gap-x-[.75em] text-base leading-normal has-disabled:pointer-events-none has-disabled:opacity-50 [&.lg]:text-lg [&.md]:text-base [&.sm]:text-sm [&.xl]:text-xl [&.xs]:text-xs;
-    & > input[type='checkbox'] {
-      @apply relative inline-block aspect-5/3 h-[calc(2px+1.5em)] appearance-none rounded-[.25em] border border-gray-300 bg-clip-border ring-blue-500/50 transition-all duration-500 outline-none after:absolute after:top-[.25em] after:left-[.25em] after:aspect-square after:h-[1em] after:rounded-[.25em] after:bg-gray-300 after:transition-all after:duration-500 after:content-[""] checked:bg-blue-500 checked:after:left-[calc(100%-1.25em)] checked:after:bg-white focus:ring-2 dark:border-gray-700 [&.invalid]:border-red-500 [&.invalid]:ring-red-500/50;
-    }
-  }
+  
 
   /* styled buttons */
   .button {
@@ -99,5 +91,111 @@
 
   .control-help {
     @apply text-sm leading-snug text-gray-600 dark:text-gray-400;
+  }
+}
+
+/** .control inputs **/
+@layer components {
+  input.control,
+  select.control {
+    @apply block 
+      min-h-[calc(2px+2.5em)] 
+      w-full 
+      appearance-none 
+      rounded-[.25em] 
+      border 
+      border-gray-300 
+      bg-white!
+      bg-clip-border 
+      px-[.75em] 
+      py-[.5em] 
+      text-base 
+      leading-normal 
+      text-gray-700 
+      ring-blue-500/50 
+      transition-all 
+      outline-none 
+      read-only:bg-gray-100 
+      focus-visible:ring-4 
+      disabled:pointer-events-none 
+      disabled:opacity-50 
+      dark:border-gray-500 
+      dark:bg-black!
+      dark:text-gray-300 
+      dark:read-only:bg-gray-900 
+      [&.invalid]:border-red-500 
+      [&.invalid]:ring-red-500/50 
+      [&.lg]:text-lg 
+      [&.md]:text-base 
+      [&.sm]:text-sm 
+      [&.xl]:text-xl 
+      [&.xs]:text-xs;
+  }
+
+  /* Select dropdown caret styling (single select only) */
+  select.control:not([multiple]) {
+    --caret-light: url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none"%3E%3Cpath d="M6 8l4 4 4-4" stroke="%23374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E');
+    --caret-dark: url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none"%3E%3Cpath d="M6 8l4 4 4-4" stroke="%23d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E');
+    @apply bg-(image:--caret-light)
+      bg-size-[1.5em_1.5em] 
+      bg-position-[right_0.5em_center] 
+      bg-no-repeat 
+      pr-[2.5em] 
+      dark:bg-(image:--caret-dark);
+  }
+
+ 
+}
+
+/** Checkboxes and radios **/
+@layer components {
+  label.radio,
+  label.check,
+  label.switch {
+    @apply flex
+      cursor-pointer 
+      gap-x-[.375em] 
+      text-base 
+      leading-normal 
+      has-disabled:pointer-events-none 
+      has-disabled:opacity-50 
+      [&.lg]:text-lg 
+      [&.md]:text-base 
+      [&.sm]:text-sm 
+      [&.xl]:text-xl 
+      [&.xs]:text-xs;
+  }
+
+  label.switch > input[type='checkbox'] {
+    @apply relative 
+        inline-block 
+        aspect-5/3 
+        h-[calc(2px+1.5em)] 
+        appearance-none 
+        rounded-[.25em] 
+        border
+        border-gray-300 
+        bg-clip-border 
+        ring-blue-500/50 
+        transition-all 
+        duration-500 
+        outline-none 
+        after:absolute 
+        after:top-[.25em] 
+        after:left-[.25em] 
+        after:aspect-square 
+        after:h-[1em] 
+        after:rounded-[.25em] 
+        after:bg-gray-300 
+        after:transition-all 
+        after:duration-500 
+        after:content-[""] 
+        checked:bg-blue-500 
+        checked:after:left-[calc(100%-1.25em)] 
+        checked:after:bg-white 
+        focus:ring-2 
+        dark:border-gray-700 
+        [&.invalid]:border-red-500 
+        [&.invalid]:ring-red-500/50;
   }
 }

@@ -16,7 +16,7 @@
 </svelte:head>
 
 <nav class=" bg-gray-100">
-  <div class="mx-auto px-4 lg:container">
+  <div class="mx-auto px-4 py-2 lg:container">
     <ul class="flex max-w-full gap-2 overflow-x-auto text-xs">
       {#each breadcrumbs as crumb, i (i)}
         <li class="flex gap-2 after:content-['/'] last:after:content-['']">
@@ -29,12 +29,12 @@
   </div>
 </nav>
 <main id="main">
-  <header class="bg-gray-100">
+  <header class="bg-gray-100 pb-4">
     <div class="mx-auto px-4 lg:container">
-      <h1>{pageTitle}</h1>
+      <h1 class="text-4xl leading-tight font-medium">{pageTitle}</h1>
     </div>
   </header>
-  <div class="mx-auto px-4 lg:container">
+  <div class="mx-auto px-4 py-8 lg:container">
     {@render children()}
   </div>
 </main>

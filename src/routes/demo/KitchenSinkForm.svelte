@@ -1,7 +1,8 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { ClientFormHandler, type FormState } from 'skimpleton-forms';
-  import { kitchenSinkSchema } from './schema.js';
+  import { kitchenSinkSchema, ROYGBIV } from './schema.js';
+  import { US_STATE_NAMES } from '$demo/data/states.js';
 
   type Props = {
     actionData: FormState<typeof kitchenSinkSchema> | null;
@@ -17,7 +18,9 @@
         first: '',
         last: ''
       },
-      email: ''
+      email: '',
+      state: 'TX',
+      favoriteColor: 'blue'
     },
     actionData || undefined
   );
@@ -73,6 +76,28 @@
   </div>
 
   <div class="space-y-1">
+    <label class="control-label" for={form.controlId('state')}>State</label>
+    <select
+      id={form.controlId('state')}
+      class="control"
+      class:invalid={form.showInvalid('state')}
+      name={form.controlName('state')}
+      bind:value={form.data.state}
+      onblur={() => form.touch('state')}
+    >
+      <option value="">Please select...</option>
+      {#each US_STATE_NAMES as o (o.value)}
+        <option value={o.value}>{o.label}</option>
+      {/each}
+    </select>
+    {#if form.shownErrors['name.last']}
+      <div class="control-error">
+        {form.shownErrors['name.last']}
+      </div>
+    {/if}
+  </div>
+
+  <div class="space-y-1">
     <label class="control-label" for={form.controlId('email')}>Email</label>
     <input
       id={form.controlId('email')}
@@ -91,12 +116,41 @@
     {/if}
   </div>
 
+  <fieldset class="space-y-1" class:invalid={form.showInvalid('favoriteColor')}>
+    <legend class="control-label">Favorite color</legend>
+    <div class="flex flex-wrap gap-x-4 gap-y-1">
+      {#each ROYGBIV as color (color)}
+        <label class="radio">
+          <input
+            type="radio"
+            name={form.controlName('favoriteColor')}
+            value={color}
+            bind:group={form.data.favoriteColor}
+            onchange={() => form.touch('favoriteColor')}
+            disabled={form.submitting}
+          />
+          {color}
+        </label>
+      {/each}
+    </div>
+
+    {#if form.shownErrors['favoriteColor']}
+      <div class="control-error">
+        {form.shownErrors['favoriteColor']}
+      </div>
+    {/if}
+  </fieldset>
+
   <div>
     <button type="submit" class="button primary" disabled={form.submitting}>
       {form.submitting ? 'Submitting…' : 'Submit'}
     </button>
   </div>
 </form>
+
+
+  <pre>{JSON.stringify(form.data, null, 2)}</pre>
+
 
 {#if form.success}
   <pre>{JSON.stringify(form.success, null, 2)}</pre>
