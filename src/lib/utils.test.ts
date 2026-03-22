@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { unwrapZodType, parseFormData, getSchemaPaths } from './utils.js';
+import {
+  unwrapZodType,
+  parseFormData,
+  getSchemaPaths,
+  getSchemaFieldDefinitions
+} from './utils.js';
 import z from 'zod';
 
 describe('unwrapZodType', () => {
@@ -237,5 +242,114 @@ describe('getSchemaPaths', () => {
       address: z.object({ city: z.string() }).optional()
     });
     expect(getSchemaPaths(schema)).toEqual(['address.city']);
+  });
+});
+
+describe('getSchemaFieldDefinitions', () => {
+  it('works with a plain object', () => {
+    const schema = z.object({
+      name: z.string(),
+      email: z.email(),
+      faveColor: z.enum(['red', 'blue']),
+      age: z.int().positive().optional(),
+      bigNum: z.bigint()
+    });
+    const parsed = getSchemaFieldDefinitions(schema);
+    expect(parsed).toHaveLength(5);
+    expect(parsed).toContainEqual({
+      path: 'name',
+      castType: 'string',
+      isArray: false
+    });
+  });
+  it('works with an object with superRefine', () => {
+    const schema = z
+      .object({
+        name: z.string(),
+        email: z.email(),
+        faveColor: z.enum(['red', 'blue']),
+        age: z.int().positive().optional(),
+        bigNum: z.bigint()
+      })
+      .superRefine((data, ctx) => {
+        if (data.age && data.age > 999) {
+          ctx.addIssue({ path: ['age'], message: 'Too old', code: 'custom' });
+        }
+      });
+    const parsed = getSchemaFieldDefinitions(schema);
+    expect(parsed).toHaveLength(5);
+    expect(parsed).toContainEqual({
+      path: 'name',
+      castType: 'string',
+      isArray: false
+    });
+  });
+  it('works for nested objects', () => {
+    const schema = z.object({
+      name: z.object({
+        first: z.string(),
+        last: z.string()
+      })
+    });
+    const parsed = getSchemaFieldDefinitions(schema);
+    expect(parsed).toHaveLength(2);
+    expect(parsed).toContainEqual({
+      path: 'name.first',
+      castType: 'string',
+      isArray: false
+    });
+    expect(parsed).toContainEqual({
+      path: 'name.last',
+      castType: 'string',
+      isArray: false
+    });
+  });
+  it('works for deeper nested objects', () => {
+    const schema = z.object({
+      parents: z.object({
+        mother: z.object({
+          name: z.object({
+            first: z.string(),
+            last: z.string()
+          }),
+          age: z.int()
+        })
+      })
+    });
+    const parsed = getSchemaFieldDefinitions(schema);
+    expect(parsed).toHaveLength(3);
+    expect(parsed).toContainEqual({
+      path: 'parents.mother.name.first',
+      castType: 'string',
+      isArray: false
+    });
+    
+  });
+
+  it('works for array of files', () => {
+    const schema = z.object({
+      files: z.array(z.file())
+    });
+    const parsed = getSchemaFieldDefinitions(schema);
+    expect(parsed).toHaveLength(1);
+    expect(parsed).toContainEqual({
+      path: 'files',
+      castType: 'file',
+      isArray: true
+    });
+    
+  });
+  it('works for file', () => {
+    const schema = z.object({
+      file: z.file()
+    });
+    const parsed = getSchemaFieldDefinitions(schema);
+    expect(parsed).toHaveLength(1);
+    expect(parsed).toContainEqual({
+      path: 'file',
+      castType: 'file',
+      isArray: false
+    });
+    
   });
 });

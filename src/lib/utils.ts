@@ -98,7 +98,9 @@ export const getFormErrors = <S extends FormSchema>(
   return errors as FormErrors<S>;
 };
 
-export const buildDefaultData = <S extends FormSchema>(schema: S): FormInput<S> => {
+export const buildDefaultData = <S extends FormSchema>(
+  schema: S
+): FormInput<S> => {
   const result: Record<string, unknown> = {};
   for (const [key, fieldSchema] of Object.entries(schema.shape)) {
     const unwrapped = unwrapZodType(fieldSchema);
@@ -212,3 +214,77 @@ export const removeFiles = <T>(data: T): T => {
   // Return primitives (string, number, boolean) as-is
   return data;
 };
+
+
+
+type FormFieldDef = {
+  path: string;
+  castType: 'string' | 'number' | 'bigint' | 'file' | 'boolean' | 'date';
+  isArray: boolean;
+};
+
+export const getSchemaFieldDefinitions = (
+  formSchema: z.ZodObject
+): FormFieldDef[] => {
+  const getCastType = (
+    unwrapped: z.core.SomeType
+  ): FormFieldDef['castType'] => {
+    if (unwrapped instanceof z.ZodBoolean) return 'boolean';
+    if (unwrapped instanceof z.ZodNumber) return 'number';
+    if (unwrapped instanceof z.ZodBigInt) return 'bigint';
+    if (unwrapped instanceof z.ZodDate) return 'date';
+    if (unwrapped instanceof z.ZodFile) return 'file';
+    // string, enum, literals — all serialize as strings
+    if (
+      unwrapped instanceof z.core.$ZodString ||
+      unwrapped instanceof z.ZodEnum ||
+      unwrapped instanceof z.ZodLiteral
+    )
+      return 'string';
+    throw new Error(
+      `getSchemaFieldDefinitions: unsupported field type ${unwrapped.constructor.name}`
+    );
+  };
+
+  const parseObject = (
+    s: z.ZodObject,
+    currentDefs: FormFieldDef[] = [],
+    currentPath = ''
+  ): FormFieldDef[] => {
+    for (const [key, fieldSchema] of Object.entries(s.shape)) {
+      const newPath = [currentPath, key]
+        .filter((p) => p.trim().length > 0)
+        .join('.');
+      const unwrapped = unwrapZodType(fieldSchema);
+
+      if (unwrapped instanceof z.ZodObject) {
+        // recurse, don't return — siblings still need processing
+        parseObject(unwrapped, currentDefs, newPath);
+        continue;
+      }
+
+      // handle arrays: check element type
+      if (unwrapped instanceof z.ZodArray) {
+        const elementUnwrapped = unwrapZodType(unwrapped.element);
+        currentDefs.push({
+          path: newPath,
+          castType: getCastType(elementUnwrapped),
+          isArray: true
+        });
+        continue;
+      }
+
+      // leaf field
+      currentDefs.push({
+        path: newPath,
+        castType: getCastType(unwrapped),
+        isArray: false
+      });
+    }
+    return currentDefs;
+  };
+
+  return parseObject(formSchema);
+};
+
+

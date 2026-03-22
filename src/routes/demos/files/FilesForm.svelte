@@ -44,6 +44,27 @@
     {/if}
   </div>
 
+  <div class="space-y-1">
+    <label class="control-label" for={form.controlId('manyFiles')}>
+      Many Files
+    </label>
+    <input
+      id={form.controlId('manyFiles')}
+      class="control"
+      class:invalid={form.showInvalid('manyFiles')}
+      type="file"
+      multiple
+      name={form.controlName('manyFiles')}
+      bind:files={form.data.manyFiles}
+      onchange={() => form.touch('manyFiles')}
+    />
+    {#if form.shownErrors['manyFiles']}
+      <div class="control-error">
+        {form.shownErrors['manyFiles']}
+      </div>
+    {/if}
+  </div>
+
   <div>
     <button type="submit" class="button primary" disabled={form.submitting}>
       {form.submitting ? 'Submitting…' : 'Submit'}
