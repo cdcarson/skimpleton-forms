@@ -14,13 +14,8 @@
   const form = new ClientFormHandler(
     kitchenSinkSchema,
     {
-      name: {
-        first: '',
-        last: ''
-      },
-      email: '',
-      state: 'TX',
-      favoriteColor: 'blue'
+      
+      
     },
     actionData || undefined
   );

@@ -4,9 +4,10 @@ import type {
   FormState,
   FormSuccess,
   FormErrors,
+  FormInput,
   FormPaths
 } from './types.js';
-import { getFormErrors, getSchemaPaths } from './utils.js';
+import { getFormErrors, getSchemaPaths, buildDefaultData } from './utils.js';
 import type { SubmitFunction } from '@sveltejs/kit';
 import { MessageService } from './message.svelte.js';
 import { goto, invalidateAll } from '$app/navigation';
@@ -15,7 +16,7 @@ export class ClientFormHandler<
   Schema extends FormSchema,
   Success extends Record<string, unknown> | undefined = undefined
 > {
-  public data: z.infer<Schema>;
+  public data: FormInput<Schema>;
   public errors: FormErrors<Schema>;
   public valid: boolean;
   public submitting: boolean;
@@ -27,15 +28,15 @@ export class ClientFormHandler<
   private touchedKeys: FormPaths<z.infer<Schema>>[];
   constructor(
     public readonly schema: Schema,
-    defaultData: z.infer<Schema>,
+    defaultData: Partial<FormInput<Schema>>,
     initialState?: FormState<Schema, Success>
   ) {
     this.formId = `skf-${Math.random().toString(36).substring(2, 15)}`;
     this.touchedKeys = $state([]);
-    this.data = $state(initialState?.data ?? defaultData);
+    this.data = $state(initialState?.data ?? { ...buildDefaultData(schema), ...defaultData });
     this.externalErrors = $state(initialState?.errors ?? {});
     this.success = $state(initialState?.success ?? undefined);
-    this.calculatedErrors = $derived(getFormErrors(this.schema, this.data));
+    this.calculatedErrors = $derived(getFormErrors(this.schema, this.data as Partial<z.infer<Schema>>));
     this.errors = $derived({
       ...this.calculatedErrors,
       ...this.externalErrors

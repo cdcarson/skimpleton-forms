@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FormSchema, FormErrors } from './types.js';
+import type { FormSchema, FormErrors, FormInput } from './types.js';
 
 const castScalar = (
   raw: FormDataEntryValue,
@@ -83,6 +83,15 @@ export const getFormErrors = <S extends FormSchema>(
     }
   }
   return errors as FormErrors<S>;
+};
+
+export const buildDefaultData = <S extends FormSchema>(schema: S): FormInput<S> => {
+  const result: Record<string, unknown> = {};
+  for (const [key, fieldSchema] of Object.entries(schema.shape)) {
+    const unwrapped = unwrapZodType(fieldSchema);
+    result[key] = unwrapped instanceof z.ZodObject ? {} : undefined;
+  }
+  return result as FormInput<S>;
 };
 
 export const getSchemaPaths = (s: FormSchema): string[] => {
