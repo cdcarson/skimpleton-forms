@@ -1,6 +1,7 @@
 import { FlashMessage } from './flash-message.js';
 import type {
   FormErrors,
+  FormInput,
   FormSuccess,
   FormState,
   FormSchema
@@ -45,7 +46,7 @@ export class ServerFormHandler<Schema extends FormSchema> {
     status: number = 400 // BAD_REQUEST
   ): ActionFailure<FormState<Schema>> {
     return fail(status, {
-      data: removeFiles(this.data),
+      data: removeFiles(this.data) as unknown as FormInput<Schema>,
       errors: newErrors || this.errors
     });
   }
@@ -53,7 +54,7 @@ export class ServerFormHandler<Schema extends FormSchema> {
     successData: { message: string } & T
   ): FormState<Schema, T> {
     return {
-      data: removeFiles(this.data),
+      data: removeFiles(this.data) as unknown as FormInput<Schema>,
       errors: {},
       success: {
         ...successData,
@@ -77,7 +78,7 @@ export class ServerFormHandler<Schema extends FormSchema> {
 
     // For fetch requests, return success state with redirect info
     return {
-      data: removeFiles(this.data),
+      data: removeFiles(this.data) as unknown as FormInput<Schema>,
       errors: {},
       success: {
         isRedirect: true,

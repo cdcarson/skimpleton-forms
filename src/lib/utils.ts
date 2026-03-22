@@ -73,11 +73,9 @@ const coerceFileInputs = <S extends FormSchema>(
 ): Partial<z.infer<S>> => {
   if (typeof FileList === 'undefined') return data;
   const result = { ...data } as Record<string, unknown>;
-  for (const [key, fieldSchema] of Object.entries(schema.shape)) {
+  for (const key of Object.keys(schema.shape)) {
     const value = result[key];
-    if (!(value instanceof FileList)) continue;
-    const unwrapped = unwrapZodType(fieldSchema as z.core.SomeType);
-    result[key] = unwrapped instanceof z.ZodArray ? Array.from(value) : value[0];
+    if (value instanceof FileList) result[key] = Array.from(value);
   }
   return result as Partial<z.infer<S>>;
 };

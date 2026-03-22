@@ -33,16 +33,18 @@ type LoosenValues<T extends FlatObject> = {
 };
 
 export type FormInput<Schema extends FormSchema> = {
-  [K in keyof z.infer<Schema>]: z.infer<Schema>[K] extends FlatObject
-    ? LoosenValues<z.infer<Schema>[K]>
-    : z.infer<Schema>[K] | undefined;
+  [K in keyof z.infer<Schema>]: z.infer<Schema>[K] extends File[]
+    ? FileList | undefined
+    : z.infer<Schema>[K] extends FlatObject
+      ? LoosenValues<z.infer<Schema>[K]>
+      : z.infer<Schema>[K] | undefined;
 };
 
 export type FormState<
   Schema extends FormSchema,
   Success extends Record<string, unknown> | undefined = undefined
 > = {
-  data: z.infer<Schema>;
+  data: FormInput<Schema>;
   errors: FormErrors<Schema>;
   success?: FormSuccess<Success>;
 };

@@ -1,6 +1,5 @@
 import z from 'zod';
 
 export const filesSchema = z.object({
-  oneFile: z.file({ error: 'Required.' }),
-  // manyFiles: z.array(z.file())
+  oneFile: z.array(z.file()).min(1, 'Required.'),
 });
