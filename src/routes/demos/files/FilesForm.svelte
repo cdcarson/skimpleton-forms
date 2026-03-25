@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { enhance } from '$app/forms';
-  import { ClientFormHandler, type FormState } from 'skimpleton-forms';
+  import { ExtendedFormHandler, type FormState } from 'skimpleton-forms';
   import { filesSchema } from './schema.js';
 
   type Props = {
@@ -10,57 +9,44 @@
   let { actionData }: Props = $props();
 
   // svelte-ignore state_referenced_locally
-  const form = new ClientFormHandler(filesSchema, {}, actionData || undefined);
+  const form = new ExtendedFormHandler(filesSchema, actionData);
 </script>
 
 <form
   method="POST"
-  use:enhance={form.enhance({
-    onSuccess: async () => {
-      form.untouchAll();
-    }
-  })}
   novalidate
   class="w-full space-y-4 sm:w-sm"
   enctype="multipart/form-data"
+  {...form.attributes}
 >
   <div class="space-y-1">
-    <label class="control-label" for={form.controlId('oneFile')}>
+    <label class="control-label" for={form.field('oneFile').attributes.id}>
       Single File
     </label>
     <input
-      id={form.controlId('oneFile')}
       class="control"
-      class:invalid={form.showInvalid('oneFile')}
       type="file"
-      name={form.controlName('oneFile')}
-      bind:files={form.data.oneFile}
-      onchange={() => form.touch('oneFile')}
+      {...form.field('oneFile').attributes}
     />
-    {#if form.shownErrors['oneFile']}
+    {#if form.field('oneFile').error}
       <div class="control-error">
-        {form.shownErrors['oneFile']}
+        {form.field('oneFile').error}
       </div>
     {/if}
   </div>
 
   <div class="space-y-1">
-    <label class="control-label" for={form.controlId('manyFiles')}>
+    <label class="control-label" for={form.field('manyFiles').attributes.id}>
       Many Files
     </label>
     <input
-      id={form.controlId('manyFiles')}
       class="control"
-      class:invalid={form.showInvalid('manyFiles')}
       type="file"
-      multiple
-      name={form.controlName('manyFiles')}
-      bind:files={form.data.manyFiles}
-      onchange={() => form.touch('manyFiles')}
+      {...form.field('manyFiles').attributes}
     />
-    {#if form.shownErrors['manyFiles']}
+    {#if form.field('manyFiles').error}
       <div class="control-error">
-        {form.shownErrors['manyFiles']}
+        {form.field('manyFiles').error}
       </div>
     {/if}
   </div>

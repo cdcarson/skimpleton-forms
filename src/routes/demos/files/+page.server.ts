@@ -17,7 +17,7 @@ export const actions: Actions = {
 
     return handler.succeed({
       message: 'You submitted the form.',
-      fileName: handler.data.oneFile[0].name
+      fileName: handler.data.oneFile.name
     });
   }
 };

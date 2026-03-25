@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import type { FormSchema, FormErrors, FormInput } from './types.js';
+import { z, type Schema } from 'zod';
+import type { FormSchema, FormErrors, FormInput, FormPaths } from './types.js';
 
 const castScalar = (
   raw: FormDataEntryValue,
@@ -215,17 +215,15 @@ export const removeFiles = <T>(data: T): T => {
   return data;
 };
 
-
-
-type FormFieldDef = {
-  path: string;
+export type FormFieldDef<Schema extends FormSchema = FormSchema> = {
+  path: FormPaths<z.infer<Schema>>;
   castType: 'string' | 'number' | 'bigint' | 'file' | 'boolean' | 'date';
   isArray: boolean;
 };
 
-export const getSchemaFieldDefinitions = (
-  formSchema: z.ZodObject
-): FormFieldDef[] => {
+export const getSchemaFieldDefinitions = <Schema extends FormSchema>(
+  formSchema: Schema
+): FormFieldDef<Schema>[] => {
   const getCastType = (
     unwrapped: z.core.SomeType
   ): FormFieldDef['castType'] => {
@@ -287,4 +285,9 @@ export const getSchemaFieldDefinitions = (
   return parseObject(formSchema);
 };
 
+export const getValueFromPojoAndPath = <Schema extends FormSchema>(
+  schema: Schema,
+  path: FormPaths<z.infer<Schema>>,
+  pojo: z.infer<Schema>
 
+): string | string[] | File | File[] | undefined => {};
