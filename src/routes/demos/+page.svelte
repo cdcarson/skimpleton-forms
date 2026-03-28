@@ -20,8 +20,11 @@
   pageTitle="Demos"
 >
   <ul>
-  <li>
+    <li>
       <a href={resolve('/demos/text')}>Text Inputs</a>
+    </li>
+    <li>
+      <a href={resolve('/demos/boolean')}>Boolean Inputs</a>
     </li>
     <li>
       <a href={resolve('/demos/files')}>File Uploads</a>
