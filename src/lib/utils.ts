@@ -1,5 +1,5 @@
-import { z, type Schema } from 'zod';
-import type { FormSchema, FormErrors, FormInput, FormPaths } from './types.js';
+import { z } from 'zod';
+import type { FormSchema, FormErrors, FormPaths } from './types.js';
 
 const castScalar = (
   raw: FormDataEntryValue,
@@ -96,17 +96,6 @@ export const getFormErrors = <S extends FormSchema>(
     }
   }
   return errors as FormErrors<S>;
-};
-
-export const buildDefaultData = <S extends FormSchema>(
-  schema: S
-): FormInput<S> => {
-  const result: Record<string, unknown> = {};
-  for (const [key, fieldSchema] of Object.entries(schema.shape)) {
-    const unwrapped = unwrapZodType(fieldSchema);
-    result[key] = unwrapped instanceof z.ZodObject ? {} : undefined;
-  }
-  return result as FormInput<S>;
 };
 
 export const getSchemaPaths = (s: FormSchema): string[] => {
@@ -217,16 +206,15 @@ export const removeFiles = <T>(data: T): T => {
 
 export type FormFieldDef<Schema extends FormSchema = FormSchema> = {
   path: FormPaths<z.infer<Schema>>;
-  castType: 'string' | 'number' | 'bigint' | 'file' | 'boolean' | 'date';
-  isArray: boolean;
+  castType: 'string' | 'number' | 'bigint' | 'file' | 'boolean' | 'date' | 'string[]' | 'file[]';
 };
 
 export const getSchemaFieldDefinitions = <Schema extends FormSchema>(
   formSchema: Schema
 ): FormFieldDef<Schema>[] => {
-  const getCastType = (
+  const getScalarCastType = (
     unwrapped: z.core.SomeType
-  ): FormFieldDef['castType'] => {
+  ): Exclude<FormFieldDef['castType'], 'string[]' | 'file[]'> => {
     if (unwrapped instanceof z.ZodBoolean) return 'boolean';
     if (unwrapped instanceof z.ZodNumber) return 'number';
     if (unwrapped instanceof z.ZodBigInt) return 'bigint';
@@ -261,23 +249,23 @@ export const getSchemaFieldDefinitions = <Schema extends FormSchema>(
         continue;
       }
 
-      // handle arrays: check element type
       if (unwrapped instanceof z.ZodArray) {
         const elementUnwrapped = unwrapZodType(unwrapped.element);
-        currentDefs.push({
-          path: newPath,
-          castType: getCastType(elementUnwrapped),
-          isArray: true
-        });
+        const elementCastType = getScalarCastType(elementUnwrapped);
+        if (elementCastType === 'string') {
+          currentDefs.push({ path: newPath, castType: 'string[]' });
+        } else if (elementCastType === 'file') {
+          currentDefs.push({ path: newPath, castType: 'file[]' });
+        } else {
+          throw new Error(
+            `getSchemaFieldDefinitions: unsupported array element type "${elementCastType}"`
+          );
+        }
         continue;
       }
 
       // leaf field
-      currentDefs.push({
-        path: newPath,
-        castType: getCastType(unwrapped),
-        isArray: false
-      });
+      currentDefs.push({ path: newPath, castType: getScalarCastType(unwrapped) });
     }
     return currentDefs;
   };

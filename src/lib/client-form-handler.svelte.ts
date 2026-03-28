@@ -64,7 +64,7 @@ class FormField<
     const valueAttrs =
       this.#def.castType === 'boolean'
         ? { checked: rawValue === 'true' }
-        : this.#def.castType === 'file' || this.#def.isArray
+        : this.#def.castType === 'file' || this.#def.castType === 'file[]' || this.#def.castType === 'string[]'
           ? {}
           : { value: rawValue ?? '' };
 
