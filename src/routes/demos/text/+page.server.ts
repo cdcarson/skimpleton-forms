@@ -38,5 +38,6 @@ export const actions: Actions = {
       httpOnly: true,
       secure: true
     });
+    return handler.succeed({ message: 'Saved!' });
   }
 };

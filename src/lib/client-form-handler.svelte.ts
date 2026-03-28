@@ -8,7 +8,12 @@ import {
 
 import type { HTMLFormAttributes } from 'svelte/elements';
 
-import { getSchemaFieldDefinitions, getFormErrors, getValueFromPojoAndPath, parseFormData } from './utils.ts';
+import {
+  getSchemaFieldDefinitions,
+  getFormErrors,
+  getValueFromPojoAndPath,
+  parseFormData
+} from './utils.ts';
 import type { FormFieldDef } from './utils.ts';
 import type {
   FormSchema,
@@ -32,10 +37,7 @@ class FormField<
   #attachmentKey: symbol;
   #attachmentFn: Attachment;
 
-  constructor(
-    def: FormFieldDef,
-    handler: ClientFormHandler<Schema, Success>
-  ) {
+  constructor(def: FormFieldDef, handler: ClientFormHandler<Schema, Success>) {
     this.#def = def;
     this.#handler = handler;
     this.#attachmentKey = createAttachmentKey();
@@ -46,10 +48,12 @@ class FormField<
   }
 
   get error(): string | undefined {
-    return this.#handler.shownErrors[this.#def.path as FormPaths<z.infer<Schema>>];
+    return this.#handler.shownErrors[
+      this.#def.path as FormPaths<z.infer<Schema>>
+    ];
   }
 
-  get attributes() {
+  attributes(opts: { touchOn: 'blur' | 'input' | 'change' }) {
     const path = this.#def.path;
     const rawValue = getValueFromPojoAndPath(
       this.#handler.schema,
@@ -64,10 +68,13 @@ class FormField<
           ? {}
           : { value: rawValue ?? '' };
 
+    const touchHandler = () => this.#handler.touch(path);
+
     return {
       name: path,
       id: [this.#handler.formId, ...path.split('.')].join('-'),
       ...valueAttrs,
+      [`on${opts.touchOn}`]: touchHandler,
       [this.#attachmentKey]: this.#attachmentFn
     };
   }
@@ -146,8 +153,8 @@ export class ClientFormHandler<
       () => {
         return async (input) => {
           const msg = MessageService.get();
+          this.touchAll();
           if (!this.valid) {
-            this.touchAll();
             // todo make configurable
             msg.error(getErrorToastMessage(this.errors, undefined));
             input.cancel();
@@ -235,6 +242,12 @@ export class ClientFormHandler<
         const form = event.currentTarget as HTMLFormElement;
         const parsed = parseFormData(this.schema, new FormData(form));
         Object.assign(this.data as object, parsed);
+        const name = (event.target as HTMLInputElement).name as FormPaths<z.infer<Schema>>;
+        if (name && name in this.#externalErrors) {
+          const updated = { ...this.#externalErrors };
+          delete updated[name];
+          this.#externalErrors = updated;
+        }
       },
       [this.#enhanceAttachmentKey]: this.#enhancedSubmit
     };
@@ -249,9 +262,9 @@ export class ClientFormHandler<
   }
 
   touchAll() {
-    this.#touched = Object.keys(this.#fieldDefs).reduce((acc, key) => {
-      return {...acc, [key]: true}
-    }, {} as FormTouched<Schema>)
+    this.#touched = this.#fieldDefs.reduce((acc, def) => {
+      return { ...acc, [def.path]: true };
+    }, {} as FormTouched<Schema>);
   }
   untouchAll() {
     this.#touched = {};
@@ -261,7 +274,7 @@ export class ClientFormHandler<
   }
 
   untouch(path: FormPaths<z.infer<Schema>>) {
-    const touched = {...this.#touched};
+    const touched = { ...this.#touched };
     delete touched[path];
     this.#touched = touched;
   }
