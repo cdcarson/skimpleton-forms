@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FormSchema, FormErrors, FormPaths } from './types.js';
+import type { FormSchema, FormErrors, FormPaths, FormFieldDef } from './types.js';
 
 const castScalar = (
   raw: FormDataEntryValue,
@@ -202,11 +202,6 @@ export const removeFiles = <T>(data: T): T => {
 
   // Return primitives (string, number, boolean) as-is
   return data;
-};
-
-export type FormFieldDef<Schema extends FormSchema = FormSchema> = {
-  path: FormPaths<z.infer<Schema>>;
-  castType: 'string' | 'number' | 'bigint' | 'file' | 'boolean' | 'date' | 'string[]' | 'file[]';
 };
 
 export const getSchemaFieldDefinitions = <Schema extends FormSchema>(

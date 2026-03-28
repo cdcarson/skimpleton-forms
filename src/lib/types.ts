@@ -32,6 +32,11 @@ export type FormTouched<S extends FormSchema> = {
   [K in FormPaths<z.infer<S>>]?: true;
 };
 
+export type FormFieldDef<Schema extends FormSchema = FormSchema> = {
+  path: FormPaths<z.infer<Schema>>;
+  castType: 'string' | 'number' | 'bigint' | 'file' | 'boolean' | 'date' | 'string[]' | 'file[]';
+};
+
 
 
 

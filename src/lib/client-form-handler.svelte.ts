@@ -14,14 +14,14 @@ import {
   getValueFromPojoAndPath,
   parseFormData
 } from './utils.ts';
-import type { FormFieldDef } from './utils.ts';
 import type {
   FormSchema,
   FormErrors,
   FormState,
   FormPaths,
   FormSuccess,
-  FormTouched
+  FormTouched,
+  FormFieldDef
 } from './types.ts';
 import { MessageService } from './message.svelte.ts';
 import type { Action } from 'svelte/action';
