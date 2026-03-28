@@ -6,7 +6,9 @@ import {
   type Attachment
 } from 'svelte/attachments';
 
-import { getSchemaFieldDefinitions, getFormErrors } from './utils.ts';
+import type { HTMLFormAttributes } from 'svelte/elements';
+
+import { getSchemaFieldDefinitions, getFormErrors, getValueFromPojoAndPath, parseFormData } from './utils.ts';
 import type { FormFieldDef } from './utils.ts';
 import type {
   FormSchema,
@@ -25,7 +27,7 @@ class FormField<
   Schema extends FormSchema,
   Success extends Record<string, unknown> | undefined = undefined
 > {
-  #def: FormFieldDef;
+  #def: FormFieldDef<Schema>;
   #handler: ClientFormHandler<Schema, Success>;
   #attachmentKey: symbol;
   #attachmentFn: Attachment;
@@ -44,15 +46,28 @@ class FormField<
   }
 
   get error(): string | undefined {
-    // TODO: return the value from this.#handler
-    return undefined;
+    return this.#handler.shownErrors[this.#def.path as FormPaths<z.infer<Schema>>];
   }
 
   get attributes() {
-    // todo: add value and type
+    const path = this.#def.path;
+    const rawValue = getValueFromPojoAndPath(
+      this.#handler.schema,
+      this.#def.path,
+      this.#handler.data
+    );
+
+    const valueAttrs =
+      this.#def.castType === 'boolean'
+        ? { checked: rawValue === 'true' }
+        : this.#def.castType === 'file' || this.#def.isArray
+          ? {}
+          : { value: rawValue ?? '' };
+
     return {
-      name: this.#def.path,
-      id: [this.#handler.formId, ...this.#def.path.split('.')].join('-'),
+      name: path,
+      id: [this.#handler.formId, ...path.split('.')].join('-'),
+      ...valueAttrs,
       [this.#attachmentKey]: this.#attachmentFn
     };
   }
@@ -212,9 +227,15 @@ export class ClientFormHandler<
     return this.#success;
   }
 
-  get attributes() {
+  get attributes(): HTMLFormAttributes {
     return {
       id: this.#formId,
+      method: 'post',
+      oninput: (event: Event) => {
+        const form = event.currentTarget as HTMLFormElement;
+        const parsed = parseFormData(this.schema, new FormData(form));
+        Object.assign(this.data as object, parsed);
+      },
       [this.#enhanceAttachmentKey]: this.#enhancedSubmit
     };
   }
