@@ -6,7 +6,7 @@ import {
   type Attachment
 } from 'svelte/attachments';
 
-import type { HTMLFormAttributes } from 'svelte/elements';
+import type { HTMLFormAttributes, HTMLInputAttributes } from 'svelte/elements';
 
 import {
   getSchemaFieldDefinitions,
@@ -21,15 +21,23 @@ import type {
   FormPaths,
   FormSuccess,
   FormTouched,
-  FormFieldDef
+  FormFieldDef,
+  FormFieldCastType,
+  InferCastType,
+  RadioValue,
+  CheckboxGroupValue
 } from './types.ts';
 import { MessageService } from './message.svelte.ts';
 import type { Action } from 'svelte/action';
 import type { SubmitFunction } from '@sveltejs/kit';
 import type { z } from 'zod';
 
+type TouchOn = 'blur' | 'input' | 'change';
+
 class FormField<
   Schema extends FormSchema,
+  Path extends FormPaths<z.infer<Schema>>,
+  CastType extends FormFieldCastType,
   Success extends Record<string, unknown> | undefined = undefined
 > {
   #def: FormFieldDef<Schema>;
@@ -53,28 +61,110 @@ class FormField<
     ];
   }
 
-  attributes(opts: { touchOn: 'blur' | 'input' | 'change' }) {
-    const path = this.#def.path;
-    const rawValue = getValueFromPojoAndPath(
-      this.#handler.schema,
-      this.#def.path,
-      this.#handler.data
-    );
+  #base() {
+    return {
+      name: this.#def.path as string,
+      id: [this.#handler.formId, ...this.#def.path.split('.')].join('-'),
+      [this.#attachmentKey]: this.#attachmentFn
+    };
+  }
 
-    const valueAttrs =
-      this.#def.castType === 'boolean'
-        ? { checked: rawValue === 'true' }
-        : this.#def.castType === 'file' || this.#def.castType === 'file[]' || this.#def.castType === 'string[]'
-          ? {}
-          : { value: rawValue ?? '' };
+  #rawValue() {
+    return getValueFromPojoAndPath(this.#def.path, this.#handler.data);
+  }
 
-    const touchHandler = () => this.#handler.touch(path);
+  #touchHandler(touchOn: TouchOn) {
+    return { [`on${touchOn}`]: () => this.#handler.touch(this.#def.path) };
+  }
 
+  text(opts: CastType extends 'string' ? { touchOn: TouchOn } : never) {
+    const o = opts as { touchOn: TouchOn };
+    return {
+      ...this.#base(),
+      value: (this.#rawValue() ?? '') as string,
+      ...this.#touchHandler(o.touchOn)
+    };
+  }
+
+  textarea(opts: CastType extends 'string' ? { touchOn: TouchOn } : never) {
+    const o = opts as { touchOn: TouchOn };
+    return {
+      ...this.#base(),
+      value: (this.#rawValue() ?? '') as string,
+      ...this.#touchHandler(o.touchOn)
+    };
+  }
+
+  radio(
+    value: CastType extends 'string' ? RadioValue<Schema, Path> : never,
+    opts: { touchOn: 'change' }
+  ) {
+    const v = value as string;
+    const path = this.#def.path as string;
     return {
       name: path,
-      id: [this.#handler.formId, ...path.split('.')].join('-'),
-      ...valueAttrs,
-      [`on${opts.touchOn}`]: touchHandler,
+      id: [this.#handler.formId, ...path.split('.'), v].join('-'),
+      value: v,
+      checked: this.#rawValue() === v,
+      ...this.#touchHandler(opts.touchOn),
+      [this.#attachmentKey]: this.#attachmentFn
+    };
+  }
+
+  number(
+    opts: CastType extends 'number' | 'bigint' ? { touchOn: TouchOn } : never
+  ) {
+    const o = opts as { touchOn: TouchOn };
+    return {
+      ...this.#base(),
+      value: (this.#rawValue() ?? '') as string,
+      ...this.#touchHandler(o.touchOn)
+    };
+  }
+
+  date(opts: CastType extends 'date' ? { touchOn: TouchOn } : never) {
+    const o = opts as { touchOn: TouchOn };
+    return {
+      ...this.#base(),
+      value: (this.#rawValue() ?? '') as string,
+      ...this.#touchHandler(o.touchOn)
+    };
+  }
+
+  checkbox(opts: CastType extends 'boolean' ? { touchOn: 'change' } : never) {
+    const o = opts as { touchOn: 'change' };
+    return {
+      ...this.#base(),
+      checked: this.#rawValue() === 'true',
+      ...this.#touchHandler(o.touchOn)
+    };
+  }
+
+  file() {
+    return this.#base();
+  }
+
+  select(opts: CastType extends 'string[]' ? { touchOn: 'change' } : never) {
+    const o = opts as { touchOn: 'change' };
+    return { ...this.#base(), ...this.#touchHandler(o.touchOn) };
+  }
+
+  checkboxGroup(
+    value: CastType extends 'string[]'
+      ? CheckboxGroupValue<Schema, Path>
+      : never,
+    opts: { touchOn: 'change' }
+  ) {
+    const v = value as string;
+    const path = this.#def.path as string;
+    const raw = this.#rawValue();
+    const checked = Array.isArray(raw) ? (raw as string[]).includes(v) : false;
+    return {
+      name: path,
+      id: [this.#handler.formId, ...path.split('.'), v].join('-'),
+      value: v,
+      checked,
+      ...this.#touchHandler(opts.touchOn),
       [this.#attachmentKey]: this.#attachmentFn
     };
   }
@@ -88,7 +178,13 @@ export class ClientFormHandler<
   #enhanceAttachmentKey: symbol;
   #enhancedSubmit: Attachment<HTMLFormElement>;
   #fieldDefs: FormFieldDef<Schema>[];
-  #fields: Record<FormPaths<z.infer<Schema>>, FormField<Schema, Success>>;
+  #formData: FormData;
+  #data: z.infer<Schema>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  #fields: Record<
+    FormPaths<z.infer<Schema>>,
+    FormField<Schema, any, any, Success>
+  >;
   #touched: FormTouched<Schema>;
   #externalErrors: FormErrors<Schema>;
   #computedErrors: FormErrors<Schema>;
@@ -98,8 +194,6 @@ export class ClientFormHandler<
   #submitting: boolean;
   #success: FormSuccess<Success> | undefined;
 
-  data: z.infer<Schema>;
-
   constructor(
     public readonly schema: Schema,
     initialState: FormState<Schema, Success>
@@ -108,7 +202,41 @@ export class ClientFormHandler<
     this.#enhanceAttachmentKey = createAttachmentKey();
     this.#fieldDefs = getSchemaFieldDefinitions(schema);
 
-    this.data = $state(initialState.data);
+    // initial FormData...
+    const initialFormData = new FormData();
+    for (const def of this.#fieldDefs) {
+      const value = getValueFromPojoAndPath(def.path, initialState.data);
+      if (value) {
+        if (def.castType === 'bigint') {
+          initialFormData.set(def.path, value.toString());
+        } else if (def.castType === 'boolean') {
+          initialFormData.set(def.path, 'on');
+        } else if (def.castType === 'number') {
+          initialFormData.set(def.path, value.toString());
+        } else if (def.castType === 'string') {
+          initialFormData.set(def.path, value.toString());
+        } else if (def.castType === 'file' && value instanceof Blob) {
+          initialFormData.set(def.path, value);
+        } else if (def.castType === 'string[]' && Array.isArray(value)) {
+          for (const element of value) {
+            if (typeof element === 'string') {
+              initialFormData.append(def.path, element);
+            }
+          }
+        } else if (def.castType === 'file[]' && Array.isArray(value)) {
+          for (const element of value) {
+            if (element instanceof Blob) {
+              initialFormData.append(def.path, element);
+            }
+          }
+        }
+      }
+    }
+    this.#formData = $state(initialFormData);
+    this.#data = $derived(
+      parseFormData(this.schema, this.#formData)
+    ) as z.infer<Schema>;
+
     // initialize #touched...
     this.#touched = $state(
       Object.keys(initialState.errors).reduce((acc, key) => {
@@ -117,7 +245,7 @@ export class ClientFormHandler<
     );
 
     this.#externalErrors = $state(initialState.errors);
-    this.#computedErrors = $derived(getFormErrors(this.schema, this.data));
+    this.#computedErrors = $derived(getFormErrors(this.schema, this.#data));
     this.#errors = $derived({
       ...this.#computedErrors,
       ...this.#externalErrors
@@ -142,7 +270,11 @@ export class ClientFormHandler<
       (acc, val) => {
         return { ...acc, [val.path]: new FormField(val, this) };
       },
-      {} as Record<FormPaths<z.infer<Schema>>, FormField<Schema, Success>>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      {} as Record<
+        FormPaths<z.infer<Schema>>,
+        FormField<Schema, any, any, Success>
+      >
     );
 
     this.#enhancedSubmit = fromAction(
@@ -206,6 +338,13 @@ export class ClientFormHandler<
     );
   }
 
+  get formData(): FormData {
+    return this.#formData;
+  }
+  get data(): z.infer<Schema> {
+    return this.#data;
+  }
+
   get formId(): string {
     return this.#formId;
   }
@@ -240,9 +379,10 @@ export class ClientFormHandler<
       method: 'post',
       oninput: (event: Event) => {
         const form = event.currentTarget as HTMLFormElement;
-        const parsed = parseFormData(this.schema, new FormData(form));
-        Object.assign(this.data as object, parsed);
-        const name = (event.target as HTMLInputElement).name as FormPaths<z.infer<Schema>>;
+        this.#formData = new FormData(form);
+        const name = (event.target as HTMLInputElement).name as FormPaths<
+          z.infer<Schema>
+        >;
         if (name && name in this.#externalErrors) {
           const updated = { ...this.#externalErrors };
           delete updated[name];
@@ -253,12 +393,14 @@ export class ClientFormHandler<
     };
   }
 
-  field(path: FormPaths<z.infer<Schema>>): FormField<Schema, Success> {
+  field<P extends FormPaths<z.infer<Schema>>>(
+    path: P
+  ): FormField<Schema, P, InferCastType<Schema, P>, Success> {
     const field = this.#fields[path];
     if (!field) {
       throw new Error(`ExtendedFormHandler: no schema field at path "${path}"`);
     }
-    return field;
+    return field as FormField<Schema, P, InferCastType<Schema, P>, Success>;
   }
 
   touchAll() {
@@ -288,3 +430,111 @@ const getErrorToastMessage = (
   if (typeof option === 'string' && option.length > 0) return option;
   return `Please correct the error${Object.keys(errors).length > 1 ? 's' : ''}.`;
 };
+
+abstract class Field<
+  Schema extends FormSchema,
+  Type extends FormFieldCastType
+> {
+  #def: FormFieldDef<Schema, Type>;
+  #handler: ClientFormHandler<Schema>;
+  #attachmentKey: symbol;
+  #attachmentFn: Attachment;
+  #touchOn: TouchOn;
+
+  constructor(
+    def: FormFieldDef<Schema, Type>,
+    handler: ClientFormHandler<Schema>
+  ) {
+    this.#def = def;
+    this.#handler = handler;
+    this.#touchOn = $state('change');
+    this.#attachmentKey = createAttachmentKey();
+    this.#attachmentFn = (element: Element) => {
+      const touchFn = () => this.#handler.touch(this.#def.path);
+      element.addEventListener(this.#touchOn, touchFn);
+      if (this.shownError) {
+        element.setAttribute('aria-invalid', 'true');
+      } else {
+        element.removeAttribute('aria-invalid');
+      }
+      return () => {
+        element.removeEventListener(this.#touchOn, touchFn);
+      };
+    };
+  }
+
+  get castType(): Type {
+    return this.#def.castType;
+  }
+
+  get name(): string {
+    return this.#def.path;
+  }
+
+  get id(): string {
+    return [this.#handler.formId, this.#def.path.split('.')].join('-');
+  }
+
+  get shownError(): string | undefined {
+    return this.#handler.shownErrors[this.#def.path];
+  }
+
+  protected get handler():  ClientFormHandler<Schema> {
+    return this.#handler;
+  }
+
+  protected get baseAttributes() {
+    return {
+      id: this.id,
+      name: this.name,
+      [this.#attachmentKey]: this.#attachmentFn
+    };
+  }
+  protected get def(): FormFieldDef<Schema, Type> {
+    return this.#def;
+  }
+
+  protected set touchOn(t: TouchOn){
+    this.#touchOn = t;
+  }
+}
+
+class StringField<Schema extends FormSchema> extends Field<Schema, 'string'> {
+   constructor(
+    def: FormFieldDef<Schema, 'string'>,
+    handler: ClientFormHandler<Schema>
+  ) {
+    super(def, handler);
+    this.touchOn = 'blur';
+  }
+
+  
+}
+
+
+class BooleanField<Schema extends FormSchema> extends Field<Schema, 'boolean'> {
+ 
+  constructor(
+    def: FormFieldDef<Schema, 'boolean'>,
+    handler: ClientFormHandler<Schema>
+  ) {
+    super(def, handler);
+    this.touchOn = 'change';
+  }
+
+  attributes<As extends 'checkbox' | 'hidden' = 'checkbox'>(opts?: {
+    as?: As;
+    touchOn?: TouchOn;
+  }) {
+    this.touchOn = opts?.touchOn || 'change';
+    const checked = this.handler.formData.get(this.def.path) === 'on';
+    const attrs: HTMLInputAttributes = this.baseAttributes;
+    if (attrs.type === 'checkbox') {
+      attrs.checked = checked;
+    }
+    if (attrs.type === 'hidden') {
+      attrs.value = checked ? 'on' : '';
+    }
+    return attrs;
+  }
+}

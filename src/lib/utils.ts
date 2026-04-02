@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FormSchema, FormErrors, FormPaths, FormFieldDef } from './types.js';
+import type { FormSchema, FormErrors, FormPaths, FormFieldDef, Primitive } from './types.js';
 
 const castScalar = (
   raw: FormDataEntryValue,
@@ -269,10 +269,9 @@ export const getSchemaFieldDefinitions = <Schema extends FormSchema>(
 };
 
 export const getValueFromPojoAndPath = <Schema extends FormSchema>(
-  schema: Schema,
   path: FormPaths<z.infer<Schema>>,
   pojo: z.infer<Schema>
-): string | string[] | File | File[] | undefined => {
+): Primitive | Primitive[] | undefined => {
   const parts = (path as string).split('.');
   let value: unknown = pojo;
   for (const part of parts) {
@@ -280,7 +279,6 @@ export const getValueFromPojoAndPath = <Schema extends FormSchema>(
     value = (value as Record<string, unknown>)[part];
   }
   if (value === undefined || value === null) return undefined;
-  if (value instanceof File) return value;
-  if (Array.isArray(value)) return value as string[] | File[];
-  return String(value);
+  return value as Primitive | Primitive[];
 };
+

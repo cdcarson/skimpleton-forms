@@ -23,10 +23,10 @@
 <div class="grid lg:grid-cols-2">
   <form {...form.attributes} class="w-full space-y-4 sm:w-sm">
     <div class="space-y-1">
-      <label class="control-label" for={form.field('name').attributes({ touchOn: 'blur' }).id}>
+      <label class="control-label" for={form.field('name').text({ touchOn: 'blur' }).id}>
         Name
       </label>
-      <input class="control" type="text" {...form.field('name').attributes({ touchOn: 'blur' })} />
+      <input class="control" type="text" {...form.field('name').text({ touchOn: 'blur' })} />
       {#if form.field('name').error}
         <div class="control-error">
           {form.field('name').error}

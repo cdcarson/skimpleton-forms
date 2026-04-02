@@ -27,7 +27,7 @@
         <label class="switch">
           <input
             type="checkbox"
-            {...form.field('agreeToTerms').attributes({ touchOn: 'change' })}
+            {...form.field('agreeToTerms').checkbox({ touchOn: 'change' })}
           />
           <span>Agree to terms</span>
         </label>
@@ -42,7 +42,7 @@
         <label class="switch">
           <input
             type="checkbox"
-            {...form.field('subscribeToNewsletter').attributes({ touchOn: 'change' })}
+            {...form.field('subscribeToNewsletter').checkbox({touchOn: 'change'})}
           />
           <span>Subscribe to newsletter</span>
         </label>
